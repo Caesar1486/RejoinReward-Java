@@ -22,7 +22,7 @@ jobs:
             https://repo1.maven.org/maven2/com/nukkit-mot/nukkit-mot/1.26.60-R1/nukkit-mot-1.26.60-R1.jar
 
       - name: Compile
-        run: NUKKIT_JAR=.cache/nukkit-mot-1.26.60-R1.jar ./build.sh
+        run: NUKKIT_JAR=.cache/nukkit-mot-1.26.60-R1.jar bash build.sh
 
       - name: Unit tests (pure logic)
         run: |
