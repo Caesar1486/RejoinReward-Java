@@ -8,7 +8,7 @@ public final class ClaimRules {
     public static ClaimDecision decide(SeenRecord record, long now, RejoinConfig config) {
         if (!config.enabled) return ClaimDecision.no("回归奖励已关闭");
 
-        if (record != null && record.pendingDays > 0) {
+        if (record != null && record.hasPending()) {
             return new ClaimDecision(true, record.pendingDays, true, "");
         }
         if (record == null || record.lastSeen <= 0L) {

@@ -70,6 +70,19 @@ public final class TierRules {
         out.autoClaim = input.autoClaim;
         out.minDays = clamp(input.minDays, 1, 3650);
 
+        // 经济插件：开关打开且模板里同时有 {player} 与 {amount} 才算可用；
+        // 不可用时把各档 coins 归零并告警，避免运行时发了方块却把金币悄悄挂起。
+        String pay = input.payCommand == null ? "" : input.payCommand.trim();
+        boolean economyUsable = input.economyEnabled
+                && pay.length() > 0 && pay.length() <= 200
+                && pay.contains("{player}") && pay.contains("{amount}")
+                && pay.indexOf('\n') < 0;
+        out.economyEnabled = economyUsable;
+        out.payCommand = economyUsable ? pay : "";
+        if (input.economyEnabled && !economyUsable) {
+            warnings.add("economy.pay-command 不可用（需要同时包含 {player} 与 {amount}，且不能换行），金币发放已关闭");
+        }
+
         for (Tier raw : input.tiers) {
             int minDays = clamp(raw.minDays, 1, 3650);
             String title = raw.title == null ? "" : raw.title.trim();
@@ -97,8 +110,8 @@ public final class TierRules {
                     items.set(existing, new ItemSpec(id, clamp(old.count + count, 1, MAX_COUNT_PER_STACK)));
                 }
             }
-            if (items.isEmpty()) {
-                warnings.add("档位 " + minDays + " 天没有有效物品，已跳过");
+            if (items.isEmpty() && (raw.coins <= 0L || !economyUsable)) {
+                warnings.add("档位 " + minDays + " 天没有任何奖励，已跳过");
                 continue;
             }
 
@@ -113,7 +126,7 @@ public final class TierRules {
                 warnings.add("重复的档位 " + minDays + " 天，保留第一个");
                 continue;
             }
-            out.tiers.add(new Tier(minDays, title, items));
+            out.tiers.add(new Tier(minDays, title, items, economyUsable ? Math.max(0L, raw.coins) : 0L));
         }
 
         out.tiers.sort(Comparator.comparingInt(tier -> tier.minDays));
@@ -126,7 +139,7 @@ public final class TierRules {
         if (out.tiers.get(0).minDays < out.minDays) {
             warnings.add("最低档位低于 minDays，已抬到 " + out.minDays);
             Tier first = out.tiers.get(0);
-            out.tiers.set(0, new Tier(out.minDays, first.title, first.items));
+            out.tiers.set(0, new Tier(out.minDays, first.title, first.items, first.coins));
         }
 
         return new Normalized(out, warnings);
