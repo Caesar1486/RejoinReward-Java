@@ -1,0 +1,47 @@
+name: build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Fetch Nukkit-MOT (provided)
+        run: |
+          mkdir -p .cache
+          curl -fsSL -o .cache/nukkit-mot-1.26.60-R1.jar \
+            https://repo1.maven.org/maven2/com/nukkit-mot/nukkit-mot/1.26.60-R1/nukkit-mot-1.26.60-R1.jar
+
+      - name: Compile
+        run: NUKKIT_JAR=.cache/nukkit-mot-1.26.60-R1.jar ./build.sh
+
+      - name: Unit tests (pure logic)
+        run: |
+          mkdir -p out-test
+          javac -encoding UTF-8 -d out-test src/main/java/com/caesar1486/rejoinreward/core/*.java \
+            src/test/java/com/caesar1486/rejoinreward/CoreTests.java
+          java -cp out-test com.caesar1486.rejoinreward.CoreTests
+
+      - name: Smoke test on real server
+        run: |
+          mkdir -p server/plugins
+          cp build/libs/RejoinReward-1.0.0.jar server/plugins/
+          cd server
+          printf 'rejoinadm status\nrejoin help\nstop\n' | timeout 150 java -Xmx512m -jar ../.cache/nukkit-mot-1.26.60-R1.jar > run.log 2>&1 || true
+          tail -120 run.log
+          grep -q "RejoinReward 已启用" run.log
+          grep -q "tiers=5" run.log
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RejoinReward-jar
+          path: build/libs/RejoinReward-1.0.0.jar
