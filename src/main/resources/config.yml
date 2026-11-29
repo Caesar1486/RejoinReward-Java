@@ -1,5 +1,6 @@
 # RejoinReward · 回归奖励（Nukkit-MOT）
-# 奖励全部使用方块物品标识，数量按 1~64 钳制；档位按离开天数从低到高排列。
+# 每档可发方块、可发金币，也可两者混发；数量都自定义。
+# 方块用命名空间 id，数量按 1~64 钳制（多组请写多条同 id 记录，会自动合并）。
 
 enabled: true
 # 登录时自动发放；关闭后玩家需要自己输入 /rejoin claim
@@ -7,9 +8,18 @@ auto-claim: true
 # 最低档天数，低于此值不触发（默认 30 天）
 min-days: 30
 
+# 金币：借道经济插件的控制台命令发放，不硬编码任何插件的 Java 类。
+# 装好 EconomyAPI 后把 enabled 改成 true，命令默认就是它的 /givemoney。
+# {player} 会被替换成玩家名（已校验 [A-Za-z0-9_]{1,16}），{amount} 替换成金币数。
+economy:
+  enabled: false
+  pay-command: "givemoney {player} {amount}"
+
 tiers:
   - min-days: 30
     title: 回归礼·归来
+    # 金币数量；0 或省略表示这一档只发方块
+    coins: 0
     items:
       - type: minecraft:iron_block
         count: 8
@@ -20,6 +30,7 @@ tiers:
 
   - min-days: 60
     title: 回归礼·挂念
+    coins: 0
     items:
       - type: minecraft:gold_block
         count: 4
@@ -30,6 +41,7 @@ tiers:
 
   - min-days: 90
     title: 回归礼·久别
+    coins: 0
     items:
       - type: minecraft:diamond_block
         count: 2
@@ -40,6 +52,7 @@ tiers:
 
   - min-days: 180
     title: 回归礼·重逢
+    coins: 0
     items:
       - type: minecraft:netherite_block
         count: 1
@@ -50,6 +63,7 @@ tiers:
 
   - min-days: 365
     title: 回归礼·故人
+    coins: 0
     items:
       - type: minecraft:netherite_block
         count: 2
