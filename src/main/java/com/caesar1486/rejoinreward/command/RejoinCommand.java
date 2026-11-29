@@ -58,6 +58,7 @@ public final class RejoinCommand {
                         + " minDays=" + plugin.config().minDays
                         + " tiers=" + plugin.config().tiers.size()
                         + " records=" + plugin.store().size()
+                        + " economy=" + (plugin.config().economyEnabled ? plugin.config().payCommand : "off")
                         + " warnings=" + plugin.warnings().size());
                 return true;
             }
