@@ -96,6 +96,35 @@ public final class CoreTests {
         disabled.enabled = false;
         check(!ClaimRules.decide(absent, now, disabled).eligible, "总开关关闭不可领");
 
+        SeenRecord coinPending = new SeenRecord();
+        coinPending.pendingCoins = 500L;
+        ClaimDecision d4 = ClaimRules.decide(coinPending, now, config);
+        check(d4.eligible && d4.pending && d4.tierDays == 0, "只有金币挂起也能补领");
+
+        RejoinConfig coinInput = new RejoinConfig();
+        coinInput.economyEnabled = true;
+        coinInput.payCommand = "givemoney {player} {amount}";
+        coinInput.tiers.add(new Tier(30, "纯金币", java.util.Collections.emptyList(), 300L));
+        RejoinConfig coinOut = TierRules.normalize(coinInput).config;
+        check(coinOut.economyEnabled && coinOut.tiers.size() == 1, "纯金币档位不被丢弃");
+        check(coinOut.tiers.get(0).coins == 300L, "金币数量保留");
+
+        RejoinConfig noPlaceholder = new RejoinConfig();
+        noPlaceholder.economyEnabled = true;
+        noPlaceholder.payCommand = "givemoney 某人 100";
+        noPlaceholder.tiers.add(new Tier(30, "坏命令", java.util.Collections.emptyList(), 300L));
+        TierRules.Normalized noPay = TierRules.normalize(noPlaceholder);
+        check(!noPay.config.economyEnabled && !noPay.warnings.isEmpty(), "缺占位符的命令被拒绝");
+        check(noPay.config.tiers.size() == 5 && noPay.config.tiers.get(0).coins == 0L, "全空配置回退默认方块档且不带金币");
+
+        check("givemoney Steve 500".equals(
+                com.caesar1486.rejoinreward.core.EconomyCommand.render("givemoney {player} {amount}", "Steve", 500L)),
+                "命令模板占位符替换");
+        check(com.caesar1486.rejoinreward.core.EconomyCommand.render("givemoney {player} {amount}", "Steve;op", 500L) == null,
+                "带分号的玩家名被拒绝");
+        check(com.caesar1486.rejoinreward.core.EconomyCommand.render("givemoney {player} 100", "Steve", 500L).contains("100"),
+                "模板没有 amount 占位符时不会替换成金币数");
+
         System.out.println(checks + " checks, " + failures + " failures");
         if (failures > 0) System.exit(1);
     }
