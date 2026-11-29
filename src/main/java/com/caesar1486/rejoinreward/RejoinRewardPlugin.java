@@ -166,8 +166,9 @@ public final class RejoinRewardPlugin extends PluginBase {
         // 先把所有物品构建出来并校验：任何一条不认识就整批不发，避免半套礼包。
         List<Item> stacks = new ArrayList<>();
         for (ItemSpec spec : tier.items) {
-            Item proto = Item.NAMESPACED_ID_ITEM.containsKey(spec.type)
-                    ? Item.NAMESPACED_ID_ITEM.get(spec.type).get() : null;
+            String namespaced = spec.type.indexOf(':') >= 0 ? spec.type : "minecraft:" + spec.type;
+            Item proto = Item.NAMESPACED_ID_ITEM.containsKey(namespaced)
+                    ? Item.NAMESPACED_ID_ITEM.get(namespaced).get() : null;
             if (proto == null) {
                 return new Outcome(false, "配置里有服务端不认识的方块：" + spec.type + "（本次未发放任何物品）");
             }
