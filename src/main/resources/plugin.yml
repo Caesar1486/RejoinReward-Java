@@ -1,0 +1,27 @@
+name: RejoinReward
+main: com.caesar1486.rejoinreward.RejoinRewardPlugin
+version: "1.0.0"
+api: ["1.0.0"]
+author: 忧渊 (Caesar1486)
+description: 回归奖励：按离开天数分档发放方块资源，XUID 记账，背包满顺延
+website: https://github.com/Caesar1486/RejoinReward-Java
+
+commands:
+  rejoin:
+    description: 领取回归奖励 / 查看档位
+    usage: "/rejoin [claim|info|help]"
+    permission: rejoin.use
+    default: true
+  rejoinadm:
+    description: 回归奖励管理
+    usage: "/rejoinadm [status|reload|reset <玩家>|resetall]"
+    permission: rejoin.admin
+    default: op
+
+permissions:
+  rejoin.use:
+    description: 领取回归奖励
+    default: true
+  rejoin.admin:
+    description: 管理回归奖励
+    default: op

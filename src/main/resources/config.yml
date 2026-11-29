@@ -1,0 +1,61 @@
+# RejoinReward · 回归奖励（Nukkit-MOT）
+# 奖励全部使用方块物品标识，数量按 1~64 钳制；档位按离开天数从低到高排列。
+
+enabled: true
+# 登录时自动发放；关闭后玩家需要自己输入 /rejoin claim
+auto-claim: true
+# 最低档天数，低于此值不触发（默认 30 天）
+min-days: 30
+
+tiers:
+  - min-days: 30
+    title: 回归礼·归来
+    items:
+      - type: minecraft:iron_block
+        count: 8
+      - type: minecraft:redstone_block
+        count: 4
+      - type: minecraft:quartz_block
+        count: 16
+
+  - min-days: 60
+    title: 回归礼·挂念
+    items:
+      - type: minecraft:gold_block
+        count: 4
+      - type: minecraft:iron_block
+        count: 16
+      - type: minecraft:emerald_block
+        count: 2
+
+  - min-days: 90
+    title: 回归礼·久别
+    items:
+      - type: minecraft:diamond_block
+        count: 2
+      - type: minecraft:gold_block
+        count: 8
+      - type: minecraft:lapis_block
+        count: 4
+
+  - min-days: 180
+    title: 回归礼·重逢
+    items:
+      - type: minecraft:netherite_block
+        count: 1
+      - type: minecraft:diamond_block
+        count: 4
+      - type: minecraft:emerald_block
+        count: 6
+
+  - min-days: 365
+    title: 回归礼·故人
+    items:
+      - type: minecraft:netherite_block
+        count: 2
+      - type: minecraft:diamond_block
+        count: 8
+      - type: minecraft:emerald_block
+        count: 12
+      - type: minecraft:gold_block
+        count: 16
